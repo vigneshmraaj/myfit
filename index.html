@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="A private, phone-first workout tracker and gym companion.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>My Fitness Journey</title>
+<style>
+:root{--ink:#17211d;--muted:#6c7771;--line:#e6ebe7;--soft:#f5f7f5;--green:#176b45;--green2:#e8f3ed;--white:#fff;--red:#b54747}
+*{box-sizing:border-box}body{margin:0;background:#f7f9f7;color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.app{max-width:760px;margin:0 auto;min-height:100vh;background:#fff;padding-bottom:88px;box-shadow:0 0 30px #10201508}
+header{padding:22px 20px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#ffffffed;backdrop-filter:blur(12px);z-index:5}
+.topline{display:flex;justify-content:space-between;align-items:center}.eyebrow{font-size:11px;letter-spacing:.13em;font-weight:700;color:var(--green);text-transform:uppercase}
+h1{font-size:23px;line-height:1.2;margin:4px 0 0;letter-spacing:-.04em}.date{color:var(--muted);font-size:12px}
+main{padding:20px}.tab{display:none}.tab.active{display:block}.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:4px 0 14px}
+h2{font-size:20px;letter-spacing:-.03em;margin:0}h3{font-size:16px;margin:0}.muted{color:var(--muted)}.small{font-size:12px}.card{border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;background:#fff}.hero{background:var(--green2);border:0}.hero .big{font-size:27px;font-weight:750;letter-spacing:-.04em}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}.stat{background:var(--soft);padding:12px;border-radius:12px}.stat b{display:block;font-size:21px;letter-spacing:-.04em}.stat span{font-size:11px;color:var(--muted)}
+.btn{border:0;border-radius:11px;padding:11px 14px;background:var(--green);color:#fff;font-weight:650}.btn.secondary{background:var(--soft);color:var(--ink);border:1px solid var(--line)}.btn.ghost{background:transparent;color:var(--green);padding:8px}.btn.danger{background:#fff1f1;color:var(--red)}.btn.full{width:100%}.btn:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.workout{display:flex;align-items:center;gap:12px}.num{width:38px;height:38px;border-radius:12px;background:var(--green2);color:var(--green);display:grid;place-items:center;font-weight:750;flex:none}
+.progress{height:7px;background:#e9eeea;border-radius:99px;overflow:hidden}.progress>i{display:block;height:100%;background:var(--green);width:0}
+.exercise{border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}.exercise-top{display:flex;justify-content:space-between;gap:10px}.tag{font-size:11px;background:var(--soft);padding:4px 8px;border-radius:99px;color:var(--muted)}
+label{display:block;font-size:12px;font-weight:650;color:#526058;margin:10px 0 5px}input,select,textarea{width:100%;border:1px solid #dce4de;border-radius:10px;padding:11px;background:#fff;color:var(--ink);outline:none}input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px #176b4515}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.setrow{display:grid;grid-template-columns:38px 1fr 1fr;gap:8px;align-items:center;margin:8px 0}.setrow span{font-size:12px;color:var(--muted);font-weight:700}.setrow input{padding:9px}.cue{background:var(--soft);border-radius:11px;padding:12px;margin:10px 0;font-size:13px}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(760px,100%);display:grid;grid-template-columns:repeat(4,1fr);padding:9px 8px calc(9px + env(safe-area-inset-bottom));background:#fffffff2;backdrop-filter:blur(14px);border-top:1px solid var(--line);z-index:10}
+nav button{border:0;background:transparent;color:var(--muted);font-size:11px;padding:6px 2px}nav button strong{display:block;font-size:19px;line-height:1.2;font-weight:500}nav button.active{color:var(--green);font-weight:750}
+dialog{border:0;border-radius:18px;padding:20px;width:min(520px,calc(100% - 28px));box-shadow:0 20px 70px #0003}dialog::backdrop{background:#10201566}.dialog-actions{display:flex;gap:8px;margin-top:16px}.dialog-actions button{flex:1}
+.empty{padding:26px 12px;text-align:center;color:var(--muted)}.hidden{display:none!important}.notice{font-size:12px;color:var(--muted);background:#f7f9f7;padding:11px;border-radius:10px}
+@media(min-width:600px){main{padding:26px}.stats{gap:12px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="topline"><div><div class="eyebrow">Your private gym companion</div><h1>My Fitness Journey</h1></div><div class="date" id="today"></div></div></header>
+<main>
+<section id="dashboard" class="tab active">
+  <div class="section-head"><div><div class="eyebrow">Dashboard</div><h2>Keep showing up.</h2></div><button class="btn ghost" onclick="showTab('profile')">Edit profile</button></div>
+  <div class="card hero"><div class="small">CURRENT PROGRAMME</div><div class="big" id="dashName">My first training block</div><div class="small" id="dashGoal">Build consistency, one session at a time.</div><div style="margin-top:16px" class="row"><span class="small" id="weekCount">0 workouts completed</span><span class="small" id="weekPct">0%</span></div><div class="progress" style="margin-top:7px"><i id="weekBar"></i></div></div>
+  <div class="stats"><div class="stat"><b id="totalWorkouts">0</b><span>Workouts logged</span></div><div class="stat"><b id="totalExercises">0</b><span>Exercises logged</span></div><div class="stat"><b id="streak">0</b><span>Current streak</span></div></div>
+  <div class="section-head"><h2>Next workout</h2><button class="btn ghost" onclick="showTab('plan')">View plan →</button></div>
+  <div id="nextWorkout"></div>
+  <div class="notice">Your workout records are saved in this browser on this phone. They are not synced to ChatGPT or another device.</div>
+</section>
+<section id="plan" class="tab">
+  <div class="section-head"><div><div class="eyebrow">Training plan</div><h2>Your workouts</h2></div><button class="btn" onclick="openWorkoutEditor()">＋ Add workout</button></div>
+  <div id="workoutList"></div>
+</section>
+<section id="history" class="tab">
+  <div class="section-head"><div><div class="eyebrow">Training log</div><h2>Session history</h2></div></div>
+  <div id="historyList"></div>
+  <div class="card"><h3>Data backup</h3><p class="muted small">Export a copy periodically. Clearing browser data or uninstalling the browser may erase local records.</p><div class="row"><button class="btn secondary" onclick="exportData()">Export backup</button><button class="btn secondary" onclick="document.getElementById('importFile').click()">Import backup</button></div><input id="importFile" class="hidden" type="file" accept="application/json" onchange="importData(event)"></div>
+</section>
+<section id="profile" class="tab">
+  <div class="section-head"><div><div class="eyebrow">Your details</div><h2>Profile & settings</h2></div></div>
+  <div class="card">
+    <label>Your name (optional)</label><input id="pName" placeholder="Name">
+    <div class="grid2"><div><label>Height (cm)</label><input id="pHeight" type="number" placeholder="e.g. 170"></div><div><label>Starting weight (kg)</label><input id="pWeight" type="number" step=".1" placeholder="e.g. 78"></div></div>
+    <label>Fitness goal</label><select id="pGoal"><option>Build consistency and general fitness</option><option>Lose fat and build muscle</option><option>Build muscle and increase size</option><option>Build strength</option><option>Improve stamina</option></select>
+    <div class="grid2"><div><label>Gym days per week</label><select id="pDays"><option>3</option><option>4</option><option>5</option><option>6</option></select></div><div><label>Session length</label><select id="pDuration"><option>45 minutes</option><option selected>60 minutes</option><option>75 minutes</option><option>90 minutes</option></select></div></div>
+    <label>Health notes / restrictions (optional)</label><textarea id="pNotes" rows="3" placeholder="Anything your training plan should account for"></textarea>
+    <button class="btn full" onclick="saveProfile()">Save profile</button>
+  </div>
+  <div class="card"><h3>Local data controls</h3><p class="muted small">All information stays in this browser's local storage unless you export it. This prototype does not have an account or cloud backup.</p><button class="btn danger" onclick="resetAll()">Erase all app data</button></div>
+</section>
+</main>
+<nav><button class="active" data-tab="dashboard" onclick="showTab('dashboard')"><strong>⌂</strong>Home</button><button data-tab="plan" onclick="showTab('plan')"><strong>▤</strong>Workouts</button><button data-tab="history" onclick="showTab('history')"><strong>◷</strong>History</button><button data-tab="profile" onclick="showTab('profile')"><strong>◎</strong>Profile</button></nav>
+</div>
+
+<dialog id="workoutDialog"><h2 id="workoutDialogTitle">Add workout</h2><label>Workout name</label><input id="wName" placeholder="e.g. Full Body A"><label>Day / notes</label><input id="wDay" placeholder="e.g. Monday"><div class="dialog-actions"><button class="btn secondary" onclick="workoutDialog.close()">Cancel</button><button class="btn" onclick="saveWorkout()">Save workout</button></div></dialog>
+<dialog id="exerciseDialog"><h2 id="exerciseDialogTitle">Add exercise</h2><label>Exercise name</label><input id="eName" placeholder="e.g. Chest press machine"><label>Target muscle</label><input id="eMuscle" placeholder="e.g. Chest"><div class="grid2"><div><label>Target sets</label><input id="eSets" type="number" min="1" max="10" value="3"></div><div><label>Target reps</label><input id="eReps" placeholder="e.g. 10–12"></div></div><label>How to do it / cues</label><textarea id="eCues" rows="4" placeholder="Setup, movement, breathing, common mistakes..."></textarea><div class="dialog-actions"><button class="btn secondary" onclick="exerciseDialog.close()">Cancel</button><button class="btn" onclick="saveExercise()">Save exercise</button></div></dialog>
+<dialog id="sessionDialog"><div class="eyebrow">Workout session</div><h2 id="sessionTitle"></h2><p class="muted small" id="sessionDate"></p><div id="sessionExercises"></div><label>Energy after workout</label><select id="sessionEnergy"><option>Good</option><option>Okay</option><option>Tired</option><option>Very tired</option></select><label>Session notes (optional)</label><textarea id="sessionNotes" rows="2" placeholder="How did it feel? Any discomfort?"></textarea><div class="dialog-actions"><button class="btn secondary" onclick="sessionDialog.close()">Close</button><button class="btn" onclick="finishSession()">Finish & save</button></div></dialog>
+<script>
+const KEY='myFitnessJourney_v1';
+let data={profile:{},workouts:[],sessions:[]},activeWorkout=null,editingWorkout=null,editingExercise=null,sessionDraft=null;
+const $=id=>document.getElementById(id);
+function load(){try{const raw=localStorage.getItem(KEY);if(raw)data=JSON.parse(raw)}catch(e){};if(!data.profile)data.profile={};if(!data.workouts)data.workouts=[];if(!data.sessions)data.sessions=[];render()}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function showTab(id){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='profile')fillProfile();render();window.scrollTo(0,0)}
+function fillProfile(){const p=data.profile;$('pName').value=p.name||'';$('pHeight').value=p.height||'';$('pWeight').value=p.weight||'';$('pGoal').value=p.goal||'Build consistency and general fitness';$('pDays').value=p.days||'3';$('pDuration').value=p.duration||'60 minutes';$('pNotes').value=p.notes||''}
+function saveProfile(){data.profile={name:$('pName').value,height:$('pHeight').value,weight:$('pWeight').value,goal:$('pGoal').value,days:$('pDays').value,duration:$('pDuration').value,notes:$('pNotes').value};save();alert('Profile saved.')}
+function openWorkoutEditor(id){editingWorkout=id||null;const w=data.workouts.find(x=>x.id===id);$('workoutDialogTitle').textContent=w?'Edit workout':'Add workout';$('wName').value=w?.name||'';$('wDay').value=w?.day||'';$('workoutDialog').showModal()}
+function saveWorkout(){const name=$('wName').value.trim();if(!name){alert('Add a workout name.');return}if(editingWorkout){const w=data.workouts.find(x=>x.id===editingWorkout);w.name=name;w.day=$('wDay').value}else data.workouts.push({id:uid(),name,day:$('wDay').value,exercises:[]});$('workoutDialog').close();save()}
+function openExerciseEditor(wid,eid){activeWorkout=wid;editingExercise=eid||null;const w=data.workouts.find(x=>x.id===wid),e=w.exercises.find(x=>x.id===eid);$('exerciseDialogTitle').textContent=e?'Edit exercise':'Add exercise';$('eName').value=e?.name||'';$('eMuscle').value=e?.muscle||'';$('eSets').value=e?.sets||3;$('eReps').value=e?.reps||'10–12';$('eCues').value=e?.cues||'';$('exerciseDialog').showModal()}
+function saveExercise(){const name=$('eName').value.trim();if(!name){alert('Add an exercise name.');return}const w=data.workouts.find(x=>x.id===activeWorkout),obj={id:editingExercise||uid(),name,muscle:$('eMuscle').value,sets:Math.max(1,Math.min(10,Number($('eSets').value)||3)),reps:$('eReps').value||'10–12',cues:$('eCues').value};if(editingExercise){const i=w.exercises.findIndex(x=>x.id===editingExercise);w.exercises[i]=obj}else w.exercises.push(obj);$('exerciseDialog').close();save()}
+function deleteWorkout(id){if(confirm('Delete this workout and its plan? Past session history will remain.')){data.workouts=data.workouts.filter(x=>x.id!==id);save()}}
+function deleteExercise(wid,eid){if(confirm('Remove this exercise from the plan?')){const w=data.workouts.find(x=>x.id===wid);w.exercises=w.exercises.filter(x=>x.id!==eid);save()}}
+function startSession(wid){const w=data.workouts.find(x=>x.id===wid);if(!w.exercises.length){alert('Add at least one exercise first.');return}sessionDraft={id:uid(),workoutId:wid,workoutName:w.name,date:new Date().toISOString(),exercises:w.exercises.map(e=>({exerciseId:e.id,name:e.name,muscle:e.muscle,sets:Array.from({length:e.sets},()=>({reps:'',weight:''})),targetReps:e.reps,cues:e.cues,done:false}))};$('sessionTitle').textContent=w.name;$('sessionDate').textContent=new Date().toLocaleString();$('sessionEnergy').value='Good';$('sessionNotes').value='';renderSession();$('sessionDialog').showModal()}
+function renderSession(){const root=$('sessionExercises');root.innerHTML='';sessionDraft.exercises.forEach((e,idx)=>{const box=document.createElement('div');box.className='exercise';box.innerHTML=`<div class="row"><div><h3>${esc(e.name)}</h3><div class="small muted">${esc(e.muscle||'')} · Target ${e.sets.length} × ${esc(e.targetReps)}</div></div><label style="margin:0"><input type="checkbox" style="width:auto" ${e.done?'checked':''} onchange="sessionDraft.exercises[${idx}].done=this.checked"> Done</label></div>${e.cues?`<div class="cue">${esc(e.cues).replace(/\n/g,'<br>')}</div>`:''}<div class="small muted" style="margin:10px 0 4px">Record each set as you finish it</div>${e.sets.map((s,j)=>`<div class="setrow"><span>Set ${j+1}</span><input aria-label="Reps" type="number" min="0" placeholder="Reps" value="${esc(s.reps)}" onchange="sessionDraft.exercises[${idx}].sets[${j}].reps=this.value"><input aria-label="Weight" type="text" placeholder="Weight (kg)" value="${esc(s.weight)}" onchange="sessionDraft.exercises[${idx}].sets[${j}].weight=this.value"></div>`).join('')}`;root.appendChild(box)})}
+function finishSession(){if(!sessionDraft)return;sessionDraft.energy=$('sessionEnergy').value;sessionDraft.notes=$('sessionNotes').value;sessionDraft.exercises.forEach(e=>{e.done=e.done||e.sets.some(s=>s.reps!==''||s.weight!=='')});data.sessions.unshift(sessionDraft);sessionDraft=null;$('sessionDialog').close();save();showTab('history')}
+function render(){const p=data.profile;$('today').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});$('dashName').textContent=p.name?`${p.name}'s training block`:'My first training block';$('dashGoal').textContent=p.goal||'Build consistency, one session at a time.';const count=data.sessions.length,totalEx=data.sessions.reduce((a,s)=>a+s.exercises.filter(e=>e.done).length,0);$('totalWorkouts').textContent=count;$('totalExercises').textContent=totalEx;$('streak').textContent=calcStreak();const target=Number(p.days)||3,done=Math.min(count,target),pct=Math.round(done/target*100);$('weekCount').textContent=`${done} of ${target} weekly target`;$('weekPct').textContent=pct+'%';$('weekBar').style.width=pct+'%';
+const next=data.workouts.find(w=>w.exercises.length);$('nextWorkout').innerHTML=next?`<div class="card"><div class="workout"><div class="num">▶</div><div style="flex:1"><b>${esc(next.name)}</b><div class="small muted">${esc(next.day||'Training session')} · ${next.exercises.length} exercises</div></div></div><button class="btn full" style="margin-top:14px" onclick="startSession('${next.id}')">Start workout</button></div>`:'<div class="card empty">Add your first workout and exercises to get started.<br><button class="btn" style="margin-top:12px" onclick="showTab(\'plan\')">Build my plan</button></div>';
+$('workoutList').innerHTML=data.workouts.length?data.workouts.map(w=>`<div class="card"><div class="row"><div><h3>${esc(w.name)}</h3><div class="small muted">${esc(w.day||'')} · ${w.exercises.length} exercises</div></div><button class="btn ghost" onclick="openWorkoutEditor('${w.id}')">Edit</button></div><div style="margin-top:12px">${w.exercises.map((e,i)=>`<div class="row" style="padding:9px 0;border-top:1px solid var(--line)"><div style="min-width:0"><b>${i+1}. ${esc(e.name)}</b><div class="small muted">${esc(e.muscle||'')} · ${e.sets} × ${esc(e.reps)}</div></div><div><button class="btn ghost" onclick="openExerciseEditor('${w.id}','${e.id}')">Edit</button><button class="btn ghost" onclick="deleteExercise('${w.id}','${e.id}')">×</button></div></div>`).join('')}</div><div class="row" style="margin-top:10px"><button class="btn secondary" onclick="openExerciseEditor('${w.id}')">＋ Exercise</button><button class="btn" onclick="startSession('${w.id}')">Start workout</button></div><button class="btn ghost small" onclick="deleteWorkout('${w.id}')">Delete workout</button></div>`).join(''):'<div class="empty">No workouts yet. Create a workout, then add exercises with your target sets and reps.</div>';
+$('historyList').innerHTML=data.sessions.length?data.sessions.map(s=>`<div class="card"><div class="row"><div><h3>${esc(s.workoutName)}</h3><div class="small muted">${new Date(s.date).toLocaleString()}</div></div><span class="tag">${esc(s.energy||'')}</span></div><div class="small muted" style="margin-top:10px">${s.exercises.filter(e=>e.done).length} exercises completed</div>${s.exercises.map(e=>`<div class="small" style="padding:7px 0;border-top:1px solid var(--line)"><b>${esc(e.name)}</b><div class="muted">${e.sets.map((x,i)=>`Set ${i+1}: ${x.reps||'—'} reps @ ${x.weight||'—'} kg`).join(' · ')}</div></div>`).join('')}${s.notes?`<p class="small muted">${esc(s.notes)}</p>`:''}</div>`).join(''):'<div class="empty">Your completed sessions will appear here.</div>'}
+function calcStreak(){const dates=[...new Set(data.sessions.map(s=>new Date(s.date).toDateString()))];let d=new Date(),n=0;if(!dates.includes(d.toDateString()))d.setDate(d.getDate()-1);while(dates.includes(d.toDateString())){n++;d.setDate(d.getDate()-1)}return n}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function exportData(){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='fitness-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(ev){const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.workouts||!d.sessions)throw Error();if(confirm('Replace current app data with this backup?')){data=d;save();alert('Backup restored.')}}catch(e){alert('That file does not look like a valid fitness backup.')}};r.readAsText(f);ev.target.value=''}
+function resetAll(){if(confirm('This permanently erases the profile, workout plans and session history saved in this browser. Export a backup first if needed.')){localStorage.removeItem(KEY);data={profile:{},workouts:[],sessions:[]};render();showTab('dashboard')}}
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+load();
+</script>
+</body></html>

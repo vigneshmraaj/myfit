@@ -1,0 +1,13 @@
+{
+  "name": "My Fitness Journey",
+  "short_name": "Fitness",
+  "description": "Private workout planner and gym log",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}
+  ]
+}
