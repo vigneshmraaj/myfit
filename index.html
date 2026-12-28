@@ -24,9 +24,10 @@ h2{font-size:20px;letter-spacing:-.03em;margin:0}h3{font-size:16px;margin:0}.mut
 .exercise{border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}.exercise-top{display:flex;justify-content:space-between;gap:10px}.tag{font-size:11px;background:var(--soft);padding:4px 8px;border-radius:99px;color:var(--muted)}
 label{display:block;font-size:12px;font-weight:650;color:#526058;margin:10px 0 5px}input,select,textarea{width:100%;border:1px solid #dce4de;border-radius:10px;padding:11px;background:#fff;color:var(--ink);outline:none}input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px #176b4515}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.setrow{display:grid;grid-template-columns:38px 1fr 1fr;gap:8px;align-items:center;margin:8px 0}.setrow span{font-size:12px;color:var(--muted);font-weight:700}.setrow input{padding:9px}.cue{background:var(--soft);border-radius:11px;padding:12px;margin:10px 0;font-size:13px}
+.alt-list{margin-top:8px;padding-left:16px;font-size:12px;color:var(--muted)}.alt-list li{margin:3px 0}
 nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(760px,100%);display:grid;grid-template-columns:repeat(4,1fr);padding:9px 8px calc(9px + env(safe-area-inset-bottom));background:#fffffff2;backdrop-filter:blur(14px);border-top:1px solid var(--line);z-index:10}
 nav button{border:0;background:transparent;color:var(--muted);font-size:11px;padding:6px 2px}nav button strong{display:block;font-size:19px;line-height:1.2;font-weight:500}nav button.active{color:var(--green);font-weight:750}
-dialog{border:0;border-radius:18px;padding:20px;width:min(520px,calc(100% - 28px));box-shadow:0 20px 70px #0003}dialog::backdrop{background:#10201566}.dialog-actions{display:flex;gap:8px;margin-top:16px}.dialog-actions button{flex:1}
+dialog{border:0;border-radius:18px;padding:20px;width:min(540px,calc(100% - 28px));box-shadow:0 20px 70px #0003;max-height:90vh;overflow:auto}dialog::backdrop{background:#10201566}.dialog-actions{display:flex;gap:8px;margin-top:16px}.dialog-actions button{flex:1}
 .empty{padding:26px 12px;text-align:center;color:var(--muted)}.hidden{display:none!important}.notice{font-size:12px;color:var(--muted);background:#f7f9f7;padding:11px;border-radius:10px}
 @media(min-width:600px){main{padding:26px}.stats{gap:12px}}
 </style>
@@ -37,8 +38,9 @@ dialog{border:0;border-radius:18px;padding:20px;width:min(520px,calc(100% - 28px
 <main>
 <section id="dashboard" class="tab active">
   <div class="section-head"><div><div class="eyebrow">Dashboard</div><h2>Keep showing up.</h2></div><button class="btn ghost" onclick="showTab('profile')">Edit profile</button></div>
-  <div class="card hero"><div class="small">CURRENT PROGRAMME</div><div class="big" id="dashName">My first training block</div><div class="small" id="dashGoal">Build consistency, one session at a time.</div><div style="margin-top:16px" class="row"><span class="small" id="weekCount">0 workouts completed</span><span class="small" id="weekPct">0%</span></div><div class="progress" style="margin-top:7px"><i id="weekBar"></i></div></div>
+  <div class="card hero"><div class="small">CURRENT PROGRAMME</div><div class="big" id="dashName">My first training block</div><div class="small" id="dashGoal">Build consistency, one session at a time.</div><div class="small" id="progSummary" style="margin-top:8px;font-weight:650"></div><div style="margin-top:14px" class="row"><span class="small" id="weekCount">0 workouts completed</span><span class="small" id="weekPct">0%</span></div><div class="progress" style="margin-top:7px"><i id="weekBar"></i></div></div>
   <div class="stats"><div class="stat"><b id="totalWorkouts">0</b><span>Workouts logged</span></div><div class="stat"><b id="totalExercises">0</b><span>Exercises logged</span></div><div class="stat"><b id="streak">0</b><span>Current streak</span></div></div>
+  <div class="card"><div class="row"><div><div class="eyebrow">4-week progression</div><div class="small muted" id="progGuide"></div></div><select id="progWeek" style="width:auto" onchange="setProgWeek(this.value)"><option value="1">Week 1</option><option value="2">Week 2</option><option value="3">Week 3</option><option value="4">Week 4</option></select></div></div>
   <div class="section-head"><h2>Next workout</h2><button class="btn ghost" onclick="showTab('plan')">View plan →</button></div>
   <div id="nextWorkout"></div>
   <div class="notice">Your workout records are saved in this browser on this phone. They are not synced to ChatGPT or another device.</div>
@@ -56,11 +58,21 @@ dialog{border:0;border-radius:18px;padding:20px;width:min(520px,calc(100% - 28px
   <div class="section-head"><div><div class="eyebrow">Your details</div><h2>Profile & settings</h2></div></div>
   <div class="card">
     <label>Your name (optional)</label><input id="pName" placeholder="Name">
-    <div class="grid2"><div><label>Height (cm)</label><input id="pHeight" type="number" placeholder="e.g. 170"></div><div><label>Starting weight (kg)</label><input id="pWeight" type="number" step=".1" placeholder="e.g. 78"></div></div>
-    <label>Fitness goal</label><select id="pGoal"><option>Build consistency and general fitness</option><option>Lose fat and build muscle</option><option>Build muscle and increase size</option><option>Build strength</option><option>Improve stamina</option></select>
-    <div class="grid2"><div><label>Gym days per week</label><select id="pDays"><option>3</option><option>4</option><option>5</option><option>6</option></select></div><div><label>Session length</label><select id="pDuration"><option>45 minutes</option><option selected>60 minutes</option><option>75 minutes</option><option>90 minutes</option></select></div></div>
+    <div class="grid2"><div><label>Height (cm)</label><input id="pHeight" type="number" placeholder="e.g. 163"></div><div><label>Starting weight (kg)</label><input id="pWeight" type="number" step=".1" placeholder="e.g. 74"></div></div>
+    <label>Fitness goal</label><select id="pGoal"><option>Lose weight and reduce belly fat (steady fat loss + strength)</option><option>Build consistency and general fitness</option><option>Lose fat and build muscle</option><option>Build muscle and increase size</option><option>Build strength</option><option>Improve stamina</option></select>
+    <div class="grid2"><div><label>Gym days per week</label><select id="pDays"><option>3</option><option selected>4</option><option>5</option><option>6</option></select></div><div><label>Session length</label><select id="pDuration"><option>45 minutes</option><option selected>60 minutes</option><option>75 minutes</option><option>90 minutes</option></select></div></div>
     <label>Health notes / restrictions (optional)</label><textarea id="pNotes" rows="3" placeholder="Anything your training plan should account for"></textarea>
     <button class="btn full" onclick="saveProfile()">Save profile</button>
+  </div>
+  <div class="card">
+    <h3>Body weight log</h3>
+    <p class="muted small">Track gradual weight trends locally on this device.</p>
+    <div class="grid2">
+      <div><label>Current weight (kg)</label><input id="wLogVal" type="number" step=".1" placeholder="e.g. 73.8"></div>
+      <div><label>Note (optional)</label><input id="wLogNote" placeholder="Morning / post-gym"></div>
+    </div>
+    <button class="btn secondary full" style="margin-top:10px" onclick="addWeightLog()">Log weight</button>
+    <div id="weightHistory" style="margin-top:12px"></div>
   </div>
   <div class="card"><h3>Local data controls</h3><p class="muted small">All information stays in this browser's local storage unless you export it. This prototype does not have an account or cloud backup.</p><button class="btn danger" onclick="resetAll()">Erase all app data</button></div>
 </section>
@@ -68,37 +80,300 @@ dialog{border:0;border-radius:18px;padding:20px;width:min(520px,calc(100% - 28px
 <nav><button class="active" data-tab="dashboard" onclick="showTab('dashboard')"><strong>⌂</strong>Home</button><button data-tab="plan" onclick="showTab('plan')"><strong>▤</strong>Workouts</button><button data-tab="history" onclick="showTab('history')"><strong>◷</strong>History</button><button data-tab="profile" onclick="showTab('profile')"><strong>◎</strong>Profile</button></nav>
 </div>
 
-<dialog id="workoutDialog"><h2 id="workoutDialogTitle">Add workout</h2><label>Workout name</label><input id="wName" placeholder="e.g. Full Body A"><label>Day / notes</label><input id="wDay" placeholder="e.g. Monday"><div class="dialog-actions"><button class="btn secondary" onclick="workoutDialog.close()">Cancel</button><button class="btn" onclick="saveWorkout()">Save workout</button></div></dialog>
-<dialog id="exerciseDialog"><h2 id="exerciseDialogTitle">Add exercise</h2><label>Exercise name</label><input id="eName" placeholder="e.g. Chest press machine"><label>Target muscle</label><input id="eMuscle" placeholder="e.g. Chest"><div class="grid2"><div><label>Target sets</label><input id="eSets" type="number" min="1" max="10" value="3"></div><div><label>Target reps</label><input id="eReps" placeholder="e.g. 10–12"></div></div><label>How to do it / cues</label><textarea id="eCues" rows="4" placeholder="Setup, movement, breathing, common mistakes..."></textarea><div class="dialog-actions"><button class="btn secondary" onclick="exerciseDialog.close()">Cancel</button><button class="btn" onclick="saveExercise()">Save exercise</button></div></dialog>
+<dialog id="workoutDialog"><h2 id="workoutDialogTitle">Add workout</h2><label>Workout name</label><input id="wName" placeholder="e.g. Upper Body A"><label>Day / notes</label><input id="wDay" placeholder="e.g. Monday · 7–8 PM"><div class="dialog-actions"><button class="btn secondary" onclick="workoutDialog.close()">Cancel</button><button class="btn" onclick="saveWorkout()">Save workout</button></div></dialog>
+<dialog id="exerciseDialog"><h2 id="exerciseDialogTitle">Add exercise</h2><label>Exercise name</label><input id="eName" placeholder="e.g. Machine chest press"><label>Target muscle</label><input id="eMuscle" placeholder="e.g. Chest"><div class="grid2"><div><label>Target sets</label><input id="eSets" type="number" min="1" max="10" value="2"></div><div><label>Target reps</label><input id="eReps" placeholder="e.g. 8–12"></div></div><label>How to do it / cues</label><textarea id="eCues" rows="3" placeholder="Setup, movement, breathing, common mistakes..."></textarea><div class="grid2"><div><label>Alternative 1</label><input id="eAlt1" placeholder="Optional swap"></div><div><label>When to use Alt 1</label><input id="eAlt1When" placeholder="e.g. Machine busy"></div></div><div class="grid2"><div><label>Alternative 2</label><input id="eAlt2" placeholder="Optional swap"></div><div><label>When to use Alt 2</label><input id="eAlt2When" placeholder="e.g. Joint comfort"></div></div><div class="dialog-actions"><button class="btn secondary" onclick="exerciseDialog.close()">Cancel</button><button class="btn" onclick="saveExercise()">Save exercise</button></div></dialog>
 <dialog id="sessionDialog"><div class="eyebrow">Workout session</div><h2 id="sessionTitle"></h2><p class="muted small" id="sessionDate"></p><div id="sessionExercises"></div><label>Energy after workout</label><select id="sessionEnergy"><option>Good</option><option>Okay</option><option>Tired</option><option>Very tired</option></select><label>Session notes (optional)</label><textarea id="sessionNotes" rows="2" placeholder="How did it feel? Any discomfort?"></textarea><div class="dialog-actions"><button class="btn secondary" onclick="sessionDialog.close()">Close</button><button class="btn" onclick="finishSession()">Finish & save</button></div></dialog>
+
 <script>
 const KEY='myFitnessJourney_v1';
-let data={profile:{},workouts:[],sessions:[]},activeWorkout=null,editingWorkout=null,editingExercise=null,sessionDraft=null;
+const PROG={
+  1:{sets:2,cardio:'~10 min',note:'Week 1: 2 sets, comfortable weights, ~10 min cardio, 2–3 RIR.'},
+  2:{sets:2,cardio:'~12 min',note:'Week 2: 2 sets, focus on form & control, ~12 min cardio.'},
+  3:{sets:3,cardio:'12–15 min',note:'Week 3: Up to 3 sets where comfortable, 12–15 min cardio.'},
+  4:{sets:3,cardio:'12–15 min',note:'Week 4: 3 sets where appropriate, gradual load if form is solid.'}
+};
+
+function seedWorkouts(){
+  const mk=(name,muscle,sets,reps,cues,alts=[])=>({id:uid(),name,muscle,sets,reps,cues,alts});
+  return [
+    {
+      id:uid(),name:'Upper Body A',day:'Monday · 7–8 PM (Cult Fit)',
+      exercises:[
+        mk('Machine chest press','Chest',2,'8–12','Back flat on pad, feet planted, press smoothly without locking elbows.',[
+          {name:'Incline/flat dumbbell press',when:'Machine busy or want stabilizer work'},
+          {name:'Bench or floor push-ups',when:'Stations full or natural arc feels better'}
+        ]),
+        mk('Lat pulldown','Back',2,'8–12','Chest slightly lifted, pull bar to upper chest, control the return.',[
+          {name:'Assisted pull-up / chin-up machine',when:'Cable stack occupied & want vertical pull'},
+          {name:'Kneeling single-arm cable/band pulldown',when:'Core bracing & shoulder-friendly angle'}
+        ]),
+        mk('Seated cable row','Upper back',2,'8–12','Brace core, pull elbows past ribs, pause briefly without shrugging.',[
+          {name:'Chest-supported machine/DB row',when:'Lower back feels fatigued'},
+          {name:'TRX/suspension or DB bent-over row',when:'Cable stations busy'}
+        ]),
+        mk('Dumbbell shoulder press','Shoulders',2,'8–12','Ribs stacked over pelvis, press slightly inward, avoid lower-back arch.',[]),
+        mk('Dumbbell bicep curls','Biceps',2,'8–12','Elbows pinned to sides, curl without swinging torso.',[]),
+        mk('Triceps rope pushdown','Triceps',2,'8–12','Keep upper arms still, spread rope ends at bottom.',[
+          {name:'Straight/V-bar cable pushdown',when:'Rope unavailable'},
+          {name:'Overhead dumbbell triceps extension',when:'Cable tower busy & want stretch'}
+        ]),
+        mk('Treadmill cardio','Cardio',1,'~10 min','Brisk, conversational pace; steady effort for blood-sugar & fat-loss support.',[])
+      ]
+    },
+    {
+      id:uid(),name:'Lower Body A',day:'Tuesday · 7–8 PM (Cult Fit)',
+      exercises:[
+        mk('Leg press','Quads & glutes',2,'8–12','Full foot on plate, lower until knees ~90°, do not lock knees hard.',[
+          {name:'Goblet squat',when:'Leg press busy & want upright posture'},
+          {name:'Bulgarian split squat / reverse lunge',when:'Single-leg balance with lighter load'}
+        ]),
+        mk('Dumbbell Romanian deadlift','Hamstrings & glutes',2,'8–12','Soft knees, hinge hips back with flat spine, stop at mid-shin stretch.',[]),
+        mk('Seated leg curl','Hamstrings',2,'8–12','Align knee with pivot, curl smoothly, slow 2–3s return.',[
+          {name:'Lying leg curl machine',when:'Seated machine occupied'},
+          {name:'Swiss-ball / slider hamstring curl',when:'No curl machine available'}
+        ]),
+        mk('Calf raises','Calves',2,'10–15','Full stretch at bottom, pause 1s at top.',[
+          {name:'Leg-press calf press',when:'Calf station unavailable'},
+          {name:'Single-leg DB calf raise on step',when:'Checking left/right balance'}
+        ]),
+        mk('Dead bug','Core',2,'8–10 / side','Press lower back gently to floor, extend opposite arm/leg slowly.',[]),
+        mk('Plank','Core',2,'20–40 sec','Elbows under shoulders, glutes gently squeezed, steady breathing.',[]),
+        mk('Stationary bike cardio','Cardio',1,'~10 min','Smooth cadence at moderate resistance; low joint impact.',[])
+      ]
+    },
+    {
+      id:uid(),name:'Upper Body B',day:'Thursday · 7–8 PM (Cult Fit)',
+      exercises:[
+        mk('Incline dumbbell chest press','Upper chest',2,'8–12','Bench at ~30°, tuck elbows ~45°, press smoothly.',[]),
+        mk('Chest-supported row','Mid/upper back',2,'8–12','Chest braced on pad, row with elbows back, avoid neck strain.',[
+          {name:'Seated cable row',when:'Chest pad uncomfortable'},
+          {name:'Dumbbell incline-bench row',when:'Machine occupied'}
+        ]),
+        mk('Machine shoulder press','Shoulders',2,'8–12','Seat so handles start near ear level, press without shrugging.',[
+          {name:'Seated dumbbell shoulder press',when:'Independent arm path preferred'},
+          {name:'Landmine press',when:'Overhead press pinches shoulder'}
+        ]),
+        mk('Dumbbell lateral raises','Side delts',2,'10–15','Slight elbow bend, raise to shoulder height, controlled lower.',[]),
+        mk('Face pulls','Rear delts',2,'12–15','Pull rope toward eyes/forehead with thumbs rotating back.',[
+          {name:'Rear-delt cable flyes',when:'Rope attachment unavailable'},
+          {name:'Bent-over DB reverse flyes',when:'Cable tower crowded'}
+        ]),
+        mk('Hammer curls','Arms / forearms',2,'8–12','Neutral palms facing each other, steady tempo.',[]),
+        mk('Elliptical cardio','Cardio',1,'~10 min','Full-body rhythmic glide at steady, comfortable effort.',[])
+      ]
+    },
+    {
+      id:uid(),name:'Lower Body B',day:'Friday · 7–8 PM (Cult Fit)',
+      exercises:[
+        mk('Goblet squat','Quads & core',2,'8–12','Hold dumbbell at chest, sit between hips, chest proud.',[]),
+        mk('Hip thrust machine','Glutes',2,'8–12','Upper back supported, drive through heels, squeeze glutes at top.',[
+          {name:'Barbell / DB glute bridge on bench',when:'Hip thrust machine busy'},
+          {name:'Cable pull-through / glute march',when:'Bench area crowded'}
+        ]),
+        mk('Leg extension','Quads',2,'10–15','Control top squeeze, lower slowly without kicking.',[
+          {name:'Step-ups onto sturdy bench',when:'Machine busy & want functional drive'},
+          {name:'Spanish squat / wall sit',when:'Knee-friendly isometric backup'}
+        ]),
+        mk('Seated leg curl','Hamstrings',2,'8–12','Smooth curl and controlled return.',[
+          {name:'Lying leg curl machine',when:'Seated occupied'},
+          {name:'Dumbbell hamstring curl',when:'No machine free'}
+        ]),
+        mk('Pallof press','Core anti-rotation',2,'8–10 / side','Press cable/band straight out from chest, resist twisting.',[]),
+        mk('Calf raises','Calves',2,'10–15','Controlled pause at top and bottom.',[
+          {name:'Leg-press calf press',when:'Calf station occupied'},
+          {name:'Single-leg DB calf raise',when:'Balance / backup option'}
+        ]),
+        mk('Treadmill or elliptical cardio','Cardio',1,'~10 min','Pick whichever machine is open; keep breathing steady.',[])
+      ]
+    }
+  ];
+}
+
+let data={profile:{days:'4',duration:'60 minutes',goal:'Lose weight and reduce belly fat (steady fat loss + strength)'},workouts:[],sessions:[],weightLogs:[],meta:{seeded:false,week:1}};
+let activeWorkout=null,editingWorkout=null,editingExercise=null,sessionDraft=null;
 const $=id=>document.getElementById(id);
-function load(){try{const raw=localStorage.getItem(KEY);if(raw)data=JSON.parse(raw)}catch(e){};if(!data.profile)data.profile={};if(!data.workouts)data.workouts=[];if(!data.sessions)data.sessions=[];render()}
+
+function load(){
+  try{
+    const raw=localStorage.getItem(KEY);
+    if(raw){const parsed=JSON.parse(raw);if(parsed&&typeof parsed==='object')data=parsed;}
+  }catch(e){}
+  if(!data.profile)data.profile={};
+  if(!Array.isArray(data.workouts))data.workouts=[];
+  if(!Array.isArray(data.sessions))data.sessions=[];
+  if(!Array.isArray(data.weightLogs))data.weightLogs=[];
+  if(!data.meta)data.meta={seeded:false,week:1};
+  if(!data.meta.seeded && data.workouts.length===0 && data.sessions.length===0){
+    data.workouts=seedWorkouts();
+    data.meta.seeded=true;
+    localStorage.setItem(KEY,JSON.stringify(data));
+  }
+  render();
+}
 function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
-function showTab(id){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='profile')fillProfile();render();window.scrollTo(0,0)}
-function fillProfile(){const p=data.profile;$('pName').value=p.name||'';$('pHeight').value=p.height||'';$('pWeight').value=p.weight||'';$('pGoal').value=p.goal||'Build consistency and general fitness';$('pDays').value=p.days||'3';$('pDuration').value=p.duration||'60 minutes';$('pNotes').value=p.notes||''}
-function saveProfile(){data.profile={name:$('pName').value,height:$('pHeight').value,weight:$('pWeight').value,goal:$('pGoal').value,days:$('pDays').value,duration:$('pDuration').value,notes:$('pNotes').value};save();alert('Profile saved.')}
+function setProgWeek(w){data.meta.week=Math.max(1,Math.min(4,Number(w)||1));save()}
+
+function showTab(id){
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.id===id));
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));
+  if(id==='profile')fillProfile();
+  render();window.scrollTo(0,0);
+}
+function fillProfile(){
+  const p=data.profile;
+  $('pName').value=p.name||'';$('pHeight').value=p.height||'';$('pWeight').value=p.weight||'';
+  $('pGoal').value=p.goal||'Lose weight and reduce belly fat (steady fat loss + strength)';
+  $('pDays').value=p.days||'4';$('pDuration').value=p.duration||'60 minutes';$('pNotes').value=p.notes||'';
+  renderWeightHistory();
+}
+function saveProfile(){
+  data.profile={name:$('pName').value,height:$('pHeight').value,weight:$('pWeight').value,goal:$('pGoal').value,days:$('pDays').value,duration:$('pDuration').value,notes:$('pNotes').value};
+  save();alert('Profile saved.');
+}
+function addWeightLog(){
+  const val=parseFloat($('wLogVal').value);
+  if(Number.isNaN(val)||val<=0){alert('Enter a valid weight in kg.');return}
+  data.weightLogs.unshift({id:uid(),date:new Date().toISOString(),weight:val,note:$('wLogNote').value.trim()});
+  data.profile.weight=String(val);
+  $('wLogVal').value='';$('wLogNote').value='';
+  save();renderWeightHistory();
+}
+function renderWeightHistory(){
+  const el=$('weightHistory');if(!el)return;
+  if(!data.weightLogs.length){el.innerHTML='<div class="small muted">No weight entries yet.</div>';return}
+  el.innerHTML=data.weightLogs.slice(0,8).map(w=>`<div class="row" style="padding:7px 0;border-top:1px solid var(--line)"><div><b>${esc(w.weight)} kg</b>${w.note?` <span class="small muted">· ${esc(w.note)}</span>`:''}</div><span class="small muted">${new Date(w.date).toLocaleDateString()}</span></div>`).join('');
+}
+
 function openWorkoutEditor(id){editingWorkout=id||null;const w=data.workouts.find(x=>x.id===id);$('workoutDialogTitle').textContent=w?'Edit workout':'Add workout';$('wName').value=w?.name||'';$('wDay').value=w?.day||'';$('workoutDialog').showModal()}
 function saveWorkout(){const name=$('wName').value.trim();if(!name){alert('Add a workout name.');return}if(editingWorkout){const w=data.workouts.find(x=>x.id===editingWorkout);w.name=name;w.day=$('wDay').value}else data.workouts.push({id:uid(),name,day:$('wDay').value,exercises:[]});$('workoutDialog').close();save()}
-function openExerciseEditor(wid,eid){activeWorkout=wid;editingExercise=eid||null;const w=data.workouts.find(x=>x.id===wid),e=w.exercises.find(x=>x.id===eid);$('exerciseDialogTitle').textContent=e?'Edit exercise':'Add exercise';$('eName').value=e?.name||'';$('eMuscle').value=e?.muscle||'';$('eSets').value=e?.sets||3;$('eReps').value=e?.reps||'10–12';$('eCues').value=e?.cues||'';$('exerciseDialog').showModal()}
-function saveExercise(){const name=$('eName').value.trim();if(!name){alert('Add an exercise name.');return}const w=data.workouts.find(x=>x.id===activeWorkout),obj={id:editingExercise||uid(),name,muscle:$('eMuscle').value,sets:Math.max(1,Math.min(10,Number($('eSets').value)||3)),reps:$('eReps').value||'10–12',cues:$('eCues').value};if(editingExercise){const i=w.exercises.findIndex(x=>x.id===editingExercise);w.exercises[i]=obj}else w.exercises.push(obj);$('exerciseDialog').close();save()}
+
+function openExerciseEditor(wid,eid){
+  activeWorkout=wid;editingExercise=eid||null;
+  const w=data.workouts.find(x=>x.id===wid),e=w?.exercises.find(x=>x.id===eid);
+  const alts=e?.alts||[];
+  $('exerciseDialogTitle').textContent=e?'Edit exercise':'Add exercise';
+  $('eName').value=e?.name||'';$('eMuscle').value=e?.muscle||'';
+  $('eSets').value=e?.sets||2;$('eReps').value=e?.reps||'8–12';$('eCues').value=e?.cues||'';
+  $('eAlt1').value=alts[0]?.name||'';$('eAlt1When').value=alts[0]?.when||'';
+  $('eAlt2').value=alts[1]?.name||'';$('eAlt2When').value=alts[1]?.when||'';
+  $('exerciseDialog').showModal();
+}
+function saveExercise(){
+  const name=$('eName').value.trim();if(!name){alert('Add an exercise name.');return}
+  const w=data.workouts.find(x=>x.id===activeWorkout);
+  const alts=[];
+  if($('eAlt1').value.trim())alts.push({name:$('eAlt1').value.trim(),when:$('eAlt1When').value.trim()});
+  if($('eAlt2').value.trim())alts.push({name:$('eAlt2').value.trim(),when:$('eAlt2When').value.trim()});
+  const obj={id:editingExercise||uid(),name,muscle:$('eMuscle').value,sets:Math.max(1,Math.min(10,Number($('eSets').value)||2)),reps:$('eReps').value||'8–12',cues:$('eCues').value,alts};
+  if(editingExercise){const i=w.exercises.findIndex(x=>x.id===editingExercise);w.exercises[i]=obj}else w.exercises.push(obj);
+  $('exerciseDialog').close();save();
+}
 function deleteWorkout(id){if(confirm('Delete this workout and its plan? Past session history will remain.')){data.workouts=data.workouts.filter(x=>x.id!==id);save()}}
 function deleteExercise(wid,eid){if(confirm('Remove this exercise from the plan?')){const w=data.workouts.find(x=>x.id===wid);w.exercises=w.exercises.filter(x=>x.id!==eid);save()}}
-function startSession(wid){const w=data.workouts.find(x=>x.id===wid);if(!w.exercises.length){alert('Add at least one exercise first.');return}sessionDraft={id:uid(),workoutId:wid,workoutName:w.name,date:new Date().toISOString(),exercises:w.exercises.map(e=>({exerciseId:e.id,name:e.name,muscle:e.muscle,sets:Array.from({length:e.sets},()=>({reps:'',weight:''})),targetReps:e.reps,cues:e.cues,done:false}))};$('sessionTitle').textContent=w.name;$('sessionDate').textContent=new Date().toLocaleString();$('sessionEnergy').value='Good';$('sessionNotes').value='';renderSession();$('sessionDialog').showModal()}
-function renderSession(){const root=$('sessionExercises');root.innerHTML='';sessionDraft.exercises.forEach((e,idx)=>{const box=document.createElement('div');box.className='exercise';box.innerHTML=`<div class="row"><div><h3>${esc(e.name)}</h3><div class="small muted">${esc(e.muscle||'')} · Target ${e.sets.length} × ${esc(e.targetReps)}</div></div><label style="margin:0"><input type="checkbox" style="width:auto" ${e.done?'checked':''} onchange="sessionDraft.exercises[${idx}].done=this.checked"> Done</label></div>${e.cues?`<div class="cue">${esc(e.cues).replace(/\n/g,'<br>')}</div>`:''}<div class="small muted" style="margin:10px 0 4px">Record each set as you finish it</div>${e.sets.map((s,j)=>`<div class="setrow"><span>Set ${j+1}</span><input aria-label="Reps" type="number" min="0" placeholder="Reps" value="${esc(s.reps)}" onchange="sessionDraft.exercises[${idx}].sets[${j}].reps=this.value"><input aria-label="Weight" type="text" placeholder="Weight (kg)" value="${esc(s.weight)}" onchange="sessionDraft.exercises[${idx}].sets[${j}].weight=this.value"></div>`).join('')}`;root.appendChild(box)})}
-function finishSession(){if(!sessionDraft)return;sessionDraft.energy=$('sessionEnergy').value;sessionDraft.notes=$('sessionNotes').value;sessionDraft.exercises.forEach(e=>{e.done=e.done||e.sets.some(s=>s.reps!==''||s.weight!=='')});data.sessions.unshift(sessionDraft);sessionDraft=null;$('sessionDialog').close();save();showTab('history')}
-function render(){const p=data.profile;$('today').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});$('dashName').textContent=p.name?`${p.name}'s training block`:'My first training block';$('dashGoal').textContent=p.goal||'Build consistency, one session at a time.';const count=data.sessions.length,totalEx=data.sessions.reduce((a,s)=>a+s.exercises.filter(e=>e.done).length,0);$('totalWorkouts').textContent=count;$('totalExercises').textContent=totalEx;$('streak').textContent=calcStreak();const target=Number(p.days)||3,done=Math.min(count,target),pct=Math.round(done/target*100);$('weekCount').textContent=`${done} of ${target} weekly target`;$('weekPct').textContent=pct+'%';$('weekBar').style.width=pct+'%';
-const next=data.workouts.find(w=>w.exercises.length);$('nextWorkout').innerHTML=next?`<div class="card"><div class="workout"><div class="num">▶</div><div style="flex:1"><b>${esc(next.name)}</b><div class="small muted">${esc(next.day||'Training session')} · ${next.exercises.length} exercises</div></div></div><button class="btn full" style="margin-top:14px" onclick="startSession('${next.id}')">Start workout</button></div>`:'<div class="card empty">Add your first workout and exercises to get started.<br><button class="btn" style="margin-top:12px" onclick="showTab(\'plan\')">Build my plan</button></div>';
-$('workoutList').innerHTML=data.workouts.length?data.workouts.map(w=>`<div class="card"><div class="row"><div><h3>${esc(w.name)}</h3><div class="small muted">${esc(w.day||'')} · ${w.exercises.length} exercises</div></div><button class="btn ghost" onclick="openWorkoutEditor('${w.id}')">Edit</button></div><div style="margin-top:12px">${w.exercises.map((e,i)=>`<div class="row" style="padding:9px 0;border-top:1px solid var(--line)"><div style="min-width:0"><b>${i+1}. ${esc(e.name)}</b><div class="small muted">${esc(e.muscle||'')} · ${e.sets} × ${esc(e.reps)}</div></div><div><button class="btn ghost" onclick="openExerciseEditor('${w.id}','${e.id}')">Edit</button><button class="btn ghost" onclick="deleteExercise('${w.id}','${e.id}')">×</button></div></div>`).join('')}</div><div class="row" style="margin-top:10px"><button class="btn secondary" onclick="openExerciseEditor('${w.id}')">＋ Exercise</button><button class="btn" onclick="startSession('${w.id}')">Start workout</button></div><button class="btn ghost small" onclick="deleteWorkout('${w.id}')">Delete workout</button></div>`).join(''):'<div class="empty">No workouts yet. Create a workout, then add exercises with your target sets and reps.</div>';
-$('historyList').innerHTML=data.sessions.length?data.sessions.map(s=>`<div class="card"><div class="row"><div><h3>${esc(s.workoutName)}</h3><div class="small muted">${new Date(s.date).toLocaleString()}</div></div><span class="tag">${esc(s.energy||'')}</span></div><div class="small muted" style="margin-top:10px">${s.exercises.filter(e=>e.done).length} exercises completed</div>${s.exercises.map(e=>`<div class="small" style="padding:7px 0;border-top:1px solid var(--line)"><b>${esc(e.name)}</b><div class="muted">${e.sets.map((x,i)=>`Set ${i+1}: ${x.reps||'—'} reps @ ${x.weight||'—'} kg`).join(' · ')}</div></div>`).join('')}${s.notes?`<p class="small muted">${esc(s.notes)}</p>`:''}</div>`).join(''):'<div class="empty">Your completed sessions will appear here.</div>'}
+
+function startSession(wid){
+  const w=data.workouts.find(x=>x.id===wid);if(!w||!w.exercises.length){alert('Add at least one exercise first.');return}
+  const wk=PROG[data.meta?.week||1]||PROG[1];
+  sessionDraft={
+    id:uid(),workoutId:wid,workoutName:w.name,week:data.meta?.week||1,date:new Date().toISOString(),
+    exercises:w.exercises.map(e=>{
+      const targetSets=e.muscle==='Cardio'?e.sets:(e.sets<=3?Math.max(e.sets,wk.sets):e.sets);
+      return {
+        exerciseId:e.id,plannedName:e.name,performedName:e.name,swappedFrom:'',
+        muscle:e.muscle,alts:e.alts||[],customPerformed:'',
+        sets:Array.from({length:targetSets},()=>({reps:'',weight:''})),
+        targetReps:e.muscle==='Cardio'?wk.cardio:e.reps,cues:e.cues,done:false
+      };
+    })
+  };
+  $('sessionTitle').textContent=w.name;$('sessionDate').textContent=new Date().toLocaleString();
+  $('sessionEnergy').value='Good';$('sessionNotes').value='';
+  renderSession();$('sessionDialog').showModal();
+}
+function setPerformedExercise(idx,val){
+  const ex=sessionDraft.exercises[idx];
+  if(val==='__custom__'){ex.customPerformed=ex.performedName||'';renderSession();return}
+  ex.customPerformed='';
+  ex.performedName=val;
+  ex.swappedFrom=val!==ex.plannedName?ex.plannedName:'';
+}
+function setCustomPerformed(idx,val){
+  const ex=sessionDraft.exercises[idx];
+  ex.customPerformed=val;
+  ex.performedName=val.trim()||ex.plannedName;
+  ex.swappedFrom=ex.performedName!==ex.plannedName?ex.plannedName:'';
+}
+function renderSession(){
+  const root=$('sessionExercises');root.innerHTML='';
+  sessionDraft.exercises.forEach((e,idx)=>{
+    const opts=[e.plannedName,...(e.alts||[]).map(a=>a.name).filter(Boolean)];
+    const uniqueOpts=[...new Set(opts)];
+    const isCustom=e.customPerformed!==''||!uniqueOpts.includes(e.performedName);
+    const box=document.createElement('div');box.className='exercise';
+    box.innerHTML=`
+      <div class="row"><div><h3>${esc(e.performedName)}</h3><div class="small muted">${esc(e.muscle||'')} · Target ${e.sets.length} × ${esc(e.targetReps)}${e.swappedFrom?` · Swapped from ${esc(e.swappedFrom)}`:''}</div></div><label style="margin:0"><input type="checkbox" style="width:auto" ${e.done?'checked':''} onchange="sessionDraft.exercises[${idx}].done=this.checked"> Done</label></div>
+      <label style="margin-top:10px">Exercise performed (swap if machine unavailable)</label>
+      <select onchange="setPerformedExercise(${idx},this.value)">
+        ${uniqueOpts.map(o=>`<option value="${esc(o)}" ${!isCustom&&e.performedName===o?'selected':''}>${o===e.plannedName?`Planned: ${esc(o)}`:`Alt: ${esc(o)}`}</option>`).join('')}
+        <option value="__custom__" ${isCustom?'selected':''}>Other / custom…</option>
+      </select>
+      ${isCustom?`<input style="margin-top:8px" placeholder="Enter actual exercise performed" value="${esc(e.customPerformed||e.performedName)}" onchange="setCustomPerformed(${idx},this.value)">`:''}
+      ${e.cues?`<div class="cue">${esc(e.cues).replace(/\n/g,'<br>')}</div>`:''}
+      <div class="small muted" style="margin:10px 0 4px">Record each set as you finish it</div>
+      ${e.sets.map((s,j)=>`<div class="setrow"><span>Set ${j+1}</span><input aria-label="Reps" type="number" min="0" placeholder="Reps" value="${esc(s.reps)}" onchange="sessionDraft.exercises[${idx}].sets[${j}].reps=this.value"><input aria-label="Weight" type="text" placeholder="Weight (kg)" value="${esc(s.weight)}" onchange="sessionDraft.exercises[${idx}].sets[${j}].weight=this.value"></div>`).join('')}`;
+    root.appendChild(box);
+  });
+}
+function finishSession(){
+  if(!sessionDraft)return;
+  sessionDraft.energy=$('sessionEnergy').value;sessionDraft.notes=$('sessionNotes').value;
+  sessionDraft.exercises.forEach(e=>{
+    e.performedName=(e.performedName||e.plannedName||'').trim()||e.plannedName;
+    e.swappedFrom=e.performedName!==e.plannedName?e.plannedName:'';
+    e.done=e.done||e.sets.some(s=>s.reps!==''||s.weight!=='');
+    delete e.alts;delete e.customPerformed;
+  });
+  data.sessions.unshift(sessionDraft);sessionDraft=null;$('sessionDialog').close();save();showTab('history');
+}
+
+function render(){
+  const p=data.profile,wkNum=data.meta?.week||1,wk=PROG[wkNum]||PROG[1];
+  $('today').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
+  $('dashName').textContent=p.name?`${p.name}'s training block`:'My first training block';
+  $('dashGoal').textContent=p.goal||'Lose weight and reduce belly fat (steady fat loss + strength)';
+  $('progSummary').textContent=`Week ${wkNum} of 4 · ${wk.sets} sets default · Cardio ${wk.cardio}`;
+  if($('progWeek'))$('progWeek').value=String(wkNum);
+  if($('progGuide'))$('progGuide').textContent=wk.note;
+
+  const count=data.sessions.length,totalEx=data.sessions.reduce((a,s)=>a+s.exercises.filter(e=>e.done).length,0);
+  $('totalWorkouts').textContent=count;$('totalExercises').textContent=totalEx;$('streak').textContent=calcStreak();
+  const target=Number(p.days)||4,done=Math.min(count,target),pct=Math.round(done/target*100);
+  $('weekCount').textContent=`${done} of ${target} weekly target`;$('weekPct').textContent=pct+'%';$('weekBar').style.width=pct+'%';
+
+  const next=data.workouts.find(w=>w.exercises.length);
+  $('nextWorkout').innerHTML=next?`<div class="card"><div class="workout"><div class="num">▶</div><div style="flex:1"><b>${esc(next.name)}</b><div class="small muted">${esc(next.day||'Training session')} · ${next.exercises.length} exercises</div></div></div><button class="btn full" style="margin-top:14px" onclick="startSession('${next.id}')">Start workout</button></div>`:'<div class="card empty">Add your first workout and exercises to get started.<br><button class="btn" style="margin-top:12px" onclick="showTab(\'plan\')">Build my plan</button></div>';
+
+  $('workoutList').innerHTML=data.workouts.length?data.workouts.map(w=>`<div class="card"><div class="row"><div><h3>${esc(w.name)}</h3><div class="small muted">${esc(w.day||'')} · ${w.exercises.length} exercises</div></div><button class="btn ghost" onclick="openWorkoutEditor('${w.id}')">Edit</button></div><div style="margin-top:12px">${w.exercises.map((e,i)=>`<div style="padding:9px 0;border-top:1px solid var(--line)"><div class="row"><div style="min-width:0"><b>${i+1}. ${esc(e.name)}</b><div class="small muted">${esc(e.muscle||'')} · ${e.sets} × ${esc(e.reps)}</div></div><div><button class="btn ghost" onclick="openExerciseEditor('${w.id}','${e.id}')">Edit</button><button class="btn ghost" onclick="deleteExercise('${w.id}','${e.id}')">×</button></div></div>${e.alts&&e.alts.length?`<ul class="alt-list">${e.alts.map(a=>`<li>Alt: <b>${esc(a.name)}</b>${a.when?` — ${esc(a.when)}`:''}</li>`).join('')}</ul>`:''}</div>`).join('')}</div><div class="row" style="margin-top:10px"><button class="btn secondary" onclick="openExerciseEditor('${w.id}')">＋ Exercise</button><button class="btn" onclick="startSession('${w.id}')">Start workout</button></div><button class="btn ghost small" onclick="deleteWorkout('${w.id}')">Delete workout</button></div>`).join(''):'<div class="empty">No workouts yet.</div>';
+
+  $('historyList').innerHTML=data.sessions.length?data.sessions.map(s=>`<div class="card"><div class="row"><div><h3>${esc(s.workoutName)}</h3><div class="small muted">${new Date(s.date).toLocaleString()}${s.week?` · Week ${s.week}`:''}</div></div><span class="tag">${esc(s.energy||'')}</span></div><div class="small muted" style="margin-top:10px">${s.exercises.filter(e=>e.done).length} exercises completed</div>${s.exercises.map(e=>{const title=e.performedName||e.name||e.plannedName||'Exercise';const swapNote=e.swappedFrom?` <span class="tag">Swapped from ${esc(e.swappedFrom)}</span>`:'';return `<div class="small" style="padding:7px 0;border-top:1px solid var(--line)"><b>${esc(title)}</b>${swapNote}<div class="muted">${e.sets.map((x,i)=>`Set ${i+1}: ${x.reps||'—'} reps @ ${x.weight||'—'} kg`).join(' · ')}</div></div>`}).join('')}${s.notes?`<p class="small muted">${esc(s.notes)}</p>`:''}</div>`).join(''):'<div class="empty">Your completed sessions will appear here.</div>';
+}
+
 function calcStreak(){const dates=[...new Set(data.sessions.map(s=>new Date(s.date).toDateString()))];let d=new Date(),n=0;if(!dates.includes(d.toDateString()))d.setDate(d.getDate()-1);while(dates.includes(d.toDateString())){n++;d.setDate(d.getDate()-1)}return n}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function exportData(){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='fitness-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href)}
-function importData(ev){const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.workouts||!d.sessions)throw Error();if(confirm('Replace current app data with this backup?')){data=d;save();alert('Backup restored.')}}catch(e){alert('That file does not look like a valid fitness backup.')}};r.readAsText(f);ev.target.value=''}
-function resetAll(){if(confirm('This permanently erases the profile, workout plans and session history saved in this browser. Export a backup first if needed.')){localStorage.removeItem(KEY);data={profile:{},workouts:[],sessions:[]};render();showTab('dashboard')}}
+function importData(ev){
+  const f=ev.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{
+    const d=JSON.parse(r.result);if(!d||!Array.isArray(d.workouts)||!Array.isArray(d.sessions))throw Error();
+    if(confirm('Replace current app data with this backup?')){
+      data={profile:d.profile||{},workouts:d.workouts,sessions:d.sessions,weightLogs:Array.isArray(d.weightLogs)?d.weightLogs:[],meta:Object.assign({seeded:true,week:1},d.meta||{})};
+      save();alert('Backup restored.');
+    }
+  }catch(e){alert('That file does not look like a valid fitness backup.')}};
+  r.readAsText(f);ev.target.value='';
+}
+function resetAll(){if(confirm('This permanently erases the profile, workout plans and session history saved in this browser. Export a backup first if needed.')){localStorage.removeItem(KEY);data={profile:{days:'4',duration:'60 minutes',goal:'Lose weight and reduce belly fat (steady fat loss + strength)'},workouts:[],sessions:[],weightLogs:[],meta:{seeded:false,week:1}};load();showTab('dashboard')}}
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 }
