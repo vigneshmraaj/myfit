@@ -1,4 +1,4 @@
-const CACHE='my-fitness-journey-v4';
+const CACHE='my-fitness-journey-v5';
 const FILES=[
   './',
   './index.html',
